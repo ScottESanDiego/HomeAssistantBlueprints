@@ -2,12 +2,12 @@ blueprint:
   name: Reolink Camera Notification
   description: >-
     A blueprint for generating notifications based on Reolink camera triggers.
-    Requires Home Assistant 2026.10.0 or newer, Fetch Latest File v4.3.0 or newer,
+    Requires Home Assistant 2026.12.0 or newer, Fetch Latest File v4.4.0 or newer,
     a default AI task entity, and the Reolink integration. Images and videos
     uploaded by the Reolink camera via FTP must be accessible via HTTP/HTTPS.
   domain: automation
   homeassistant:
-    min_version: "2026.10.0"
+    min_version: "2026.12.0"
   input:
     trigger_sensors:
       name: Binary Sensors that will trigger a notification
@@ -44,9 +44,21 @@ blueprint:
       default: true
       selector:
         boolean:
+    action_delay:
+      name: Warmup Delay
+      description: Delay before fetching files. When Wait for Upload is enabled, increasing this delay moves the image freshness cutoff forward.
+      default:
+        hours: 0
+        minutes: 0
+        seconds: 0
+      selector:
+        duration:
     upload_tuning:
       name: Upload Tuning
       collapsed: true
+      visible:
+        field: wait_for_upload
+        value: true
       input:
         burst_position:
           name: Image Position
@@ -57,15 +69,6 @@ blueprint:
               min: 1
               step: 1
               mode: box
-        action_delay:
-          name: Warmup Delay
-          description: The delay before fetching files. The image freshness cutoff is calculated when fetching starts, so increasing this delay also moves that cutoff forward.
-          default:
-            hours: 0
-            minutes: 0
-            seconds: 0
-          selector:
-            duration:
         upload_timeout:
           name: Upload Wait Timeout
           description: Maximum time in seconds to wait when Wait for Upload is enabled. At timeout, keep the selected image if available, even if it may still be uploading. If Image Position has not arrived, use the last size-qualified image from that sequence. An image from an older sequence is not substituted.
